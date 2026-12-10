@@ -4,83 +4,144 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<base href="/Carbon-Urban-DSS/">
 <title>Carbon Urban DSS 시연</title>
+<meta name="description" content="개발계획 단계에서 건물 탄소 배출 증가량과 감축 방안을 계산하는 웹 도구 Carbon Urban DSS의 시연 영상과 결과">
 <style>
-  :root { --bg: #f6f6f3; --surface: #ffffff; --ink: #1d2430; --ink-2: #5b6575; --line: #d9dce2; --accent: #1f6f5c; --warn: #9a5b00; --bad: #a33a2b; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #15181d; --surface: #1d2128; --ink: #e8eaee; --ink-2: #a3abb8; --line: #333a45; --accent: #5cc3a6; --warn: #e2a64b; --bad: #ef8a7a; } }
+  :root { --bg: #f6f6f3; --surface: #ffffff; --ink: #1d2430; --ink-2: #5b6575; --line: #d9dce2; --accent: #1f6f5c; --accent-ink: #ffffff; --warn: #9a5b00; --bad: #a33a2b; --tint: #eef5f2; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #15181d; --surface: #1d2128; --ink: #e8eaee; --ink-2: #a3abb8; --line: #333a45; --accent: #5cc3a6; --accent-ink: #10231d; --warn: #e2a64b; --bad: #ef8a7a; --tint: #1f2b28; } }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg); color: var(--ink); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
-  main { width: 100%; max-width: 560px; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
-  h1 { margin: 0 0 4px; font-size: 22px; }
-  .sub { margin: 0 0 20px; color: var(--ink-2); }
-  #status { margin: 0 0 16px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line); }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; }
+  .lead { margin: 6px 0 4px; font-size: 16px; }
+  .meta { margin: 0; color: var(--ink-2); font-size: 13px; }
+  section { margin-top: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  h2 { margin: 0 0 12px; font-size: 18px; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; }
+  .cap { margin: 10px 0 0; color: var(--ink-2); font-size: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .stat { padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--tint); }
+  .stat .k { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .stat .v { margin: 4px 0 2px; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .s { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .note { margin: 12px 0 0; font-size: 13px; color: var(--ink-2); }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+  figcaption { margin-top: 6px; font-size: 13px; color: var(--ink-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  a.button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+  a.button.ghost { background: transparent; color: var(--accent); }
+  #status { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 14px; }
   #status[data-tone="good"] { border-color: var(--accent); color: var(--accent); }
   #status[data-tone="warn"] { border-color: var(--warn); color: var(--warn); }
-  #status[data-tone="bad"] { border-color: var(--bad); color: var(--bad); }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  a.button, button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--surface); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
-  button.ghost { background: transparent; color: var(--accent); }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 13px; color: var(--ink-2); }
-  dd { margin: 0; overflow-wrap: anywhere; }
-  .note { margin: 16px 0 0; font-size: 13px; color: var(--ink-2); }
+  #status[data-tone="off"] { color: var(--ink-2); }
+  footer { margin-top: 20px; color: var(--ink-2); font-size: 12px; text-align: center; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Carbon Urban DSS 시연</h1>
-  <p class="sub">전북대 캡스톤 · 도시 탄소 의사결정 지원 도구</p>
-  <p id="status" role="status" data-tone="warn">시연 서버 주소를 확인하는 중입니다…</p>
-  <div class="row">
-    <a id="go" class="button" href="#" hidden>시연 사이트 열기</a>
-    <button id="retry" class="ghost" type="button" hidden>다시 확인</button>
-  </div>
-  <dl>
-    <dt>이 안내 주소</dt><dd>바뀌지 않습니다. 이 주소를 공유하세요.</dd>
-    <dt>시연 서버 주소</dt><dd id="url">—</dd>
-    <dt>주소가 바뀐 때</dt><dd id="updated">—</dd>
-  </dl>
-  <p class="note">시연 서버는 연구실 PC에서 돌아갑니다. PC가 다시 켜지거나 터널이 다시 연결되면 서버 주소가 바뀌고, PC가 몇 분 안에 이 페이지의 주소를 스스로 고칩니다. 들어가면 시연 계정 로그인 창이 뜹니다. 국토통계지도·선도소프트 100m 자료는 이용 조건상 이 주소에서는 보이지 않습니다.</p>
+  <header>
+    <h1>Carbon Urban DSS</h1>
+    <p class="lead">건물을 지으면 탄소 배출이 얼마나 늘지, 개발계획 단계에서 미리 계산하는 웹 도구</p>
+    <p class="meta">전북대학교 2026학년도 2학기 캡스톤디자인 · 팀 지잇다 · 산학협력 과제(수요기관 ㈜선도소프트)</p>
+  </header>
+
+  <section aria-labelledby="h-video">
+    <h2 id="h-video">시연 영상 (2분 22초)</h2>
+    <video controls playsinline preload="metadata" poster="poster.jpg">
+      <source src="demo.mp4" type="video/mp4">
+      이 브라우저는 영상을 재생하지 못합니다. <a href="demo.mp4">영상 파일 열기</a>
+    </video>
+    <p class="cap">전주 기준 격자에 가상 개발계획(주거 60,000㎡ · 600세대 + 상업 20,000㎡, 20층, 실제 사업 아님)을 넣고 대상지 선택 → 계획 입력 → 결과 · 감축 방안 → 검토 보고서까지 보여 줍니다.</p>
+  </section>
+
+  <section aria-labelledby="h-result">
+    <h2 id="h-result">시연 결과</h2>
+    <div class="stats">
+      <div class="stat">
+        <p class="k">계산 ① 지역 원단위 기반 배출 증가량</p>
+        <p class="v">+1,633.7 tCO2eq/년</p>
+        <p class="s">새 건물의 전력 · 2025년 기준</p>
+      </div>
+      <div class="stat">
+        <p class="k">계산 ② 개발 전후 변화 예측</p>
+        <p class="v">+2,748 tCO2eq/년</p>
+        <p class="s">격자 전체 · 모든 에너지원 · 80% 예측구간 942~4,661</p>
+      </div>
+      <div class="stat">
+        <p class="k">감축: 지붕 태양광 240kW</p>
+        <p class="v">−124.7 tCO2eq/년</p>
+        <p class="s">증가량의 7.6% · 남는 양은 외부 조달 규모로 제시</p>
+      </div>
+    </div>
+    <p class="note">세 값은 재는 범위가 달라 서로 더하지 않습니다.</p>
+  </section>
+
+  <section aria-labelledby="h-shots">
+    <h2 id="h-shots">주요 화면</h2>
+    <div class="shots">
+      <figure><img src="img/map.jpg" width="1200" height="690" loading="lazy" alt="지도 분석 화면: 500m 격자 탄소 배출량 지도와 격자 상세"><figcaption>지도 분석</figcaption></figure>
+      <figure><img src="img/plan.jpg" width="1200" height="690" loading="lazy" alt="개발계획 입력 화면: 용도별 연면적, 세대수, 층수 입력"><figcaption>개발계획 입력</figcaption></figure>
+      <figure><img src="img/3d.jpg" width="1200" height="690" loading="lazy" alt="3D 건물 배치 화면"><figcaption>3D 건물 배치</figcaption></figure>
+      <figure><img src="img/report.jpg" width="1200" height="690" loading="lazy" alt="검토 보고서 화면: 핵심 결과 표"><figcaption>검토 보고서</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-links">
+    <h2 id="h-links">소스 코드와 자료</h2>
+    <div class="links">
+      <a class="button" href="https://github.com/shy0401/New-dss">소스 코드 (GitHub)</a>
+      <a class="button ghost" href="https://github.com/shy0401/New-dss/blob/main/docs/manual/Carbon-Urban-DSS-%EC%82%AC%EC%9A%A9%EC%9E%90-%EB%A7%A4%EB%89%B4%EC%96%BC.pdf">사용자 매뉴얼 (PDF)</a>
+      <a class="button ghost" href="demo.mp4">영상 파일</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-live">
+    <h2 id="h-live">실시간 시연 서버</h2>
+    <p id="status" role="status" data-tone="warn">시연 서버가 켜져 있는지 확인하는 중입니다…</p>
+    <div class="links"><a id="go" class="button" href="#" hidden>실시간 시연 열기</a></div>
+    <p class="note">실시간 시연 서버는 연구실 PC를 켰을 때만 열리고, 들어가면 시연 계정 로그인이 필요합니다. 서버가 꺼져 있어도 이 페이지의 시연 영상과 소스 코드는 언제든 볼 수 있습니다.</p>
+  </section>
+
+  <footer>Carbon Urban DSS · 팀 지잇다</footer>
 </main>
 <script>
 (function () {
   var PREFIX = '/Carbon-Urban-DSS';
   var statusEl = document.getElementById('status');
   var go = document.getElementById('go');
-  var retry = document.getElementById('retry');
   function say(text, tone) { statusEl.textContent = text; statusEl.setAttribute('data-tone', tone); }
-  function target(base) {
-    var rest = location.pathname.indexOf(PREFIX) === 0 ? location.pathname.slice(PREFIX.length) : location.pathname;
-    if (rest === '' || rest === '/' || rest === '/index.html' || rest === '/404.html') rest = '/';
-    return base.replace(/\/+$/, '') + rest + location.search + location.hash;
+  function rest() {
+    var p = location.pathname.indexOf(PREFIX) === 0 ? location.pathname.slice(PREFIX.length) : location.pathname;
+    return (p === '' || p === '/' || p === '/index.html' || p === '/404.html') ? '/' : p;
   }
   function reachable(base) {
     var ctl = 'AbortController' in window ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
     return fetch(base.replace(/\/+$/, '') + '/__ping?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.status === 204 || r.ok; })
       .catch(function () { return false; })
       .then(function (ok) { clearTimeout(timer); return ok; });
   }
-  function check() {
-    retry.hidden = true;
-    say('시연 서버 주소를 확인하는 중입니다…', 'warn');
-    fetch(PREFIX + '/demo.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then(function (d) {
-        if (!d || !d.url) throw new Error('no url');
-        var dest = target(d.url);
-        document.getElementById('url').textContent = d.url;
-        document.getElementById('updated').textContent = d.updated_at ? new Date(d.updated_at).toLocaleString('ko-KR') : '—';
+  var off = '지금은 실시간 시연 서버가 꺼져 있습니다. 위 시연 영상으로 모든 기능을 확인할 수 있습니다.';
+  fetch(PREFIX + '/demo.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then(function (d) {
+      if (!d || !d.url) throw new Error('no url');
+      var base = d.url.replace(/\/+$/, '');
+      return reachable(base).then(function (ok) {
+        if (!ok) { say(off, 'off'); return; }
+        var dest = base + rest() + location.search + location.hash;
         go.href = dest; go.hidden = false;
-        return reachable(d.url).then(function (ok) {
-          if (ok) { say('시연 서버가 켜져 있습니다. 잠시 뒤 이동합니다.', 'good'); setTimeout(function () { location.replace(dest); }, 900); }
-          else { say('시연 서버에 연결되지 않습니다. PC가 꺼져 있거나 주소를 바꾸는 중입니다. 5분쯤 뒤 다시 확인해 주세요.', 'bad'); retry.hidden = false; }
-        });
-      })
-      .catch(function () { say('시연 서버 주소를 읽지 못했습니다. 잠시 뒤 다시 확인해 주세요.', 'bad'); retry.hidden = false; });
-  }
-  retry.addEventListener('click', check);
-  check();
+        say('실시간 시연 서버가 켜져 있습니다.', 'good');
+        if (rest() !== '/') location.replace(dest);   // 예전에 공유한 화면 주소는 서버로 바로 보냄
+      });
+    })
+    .catch(function () { say(off, 'off'); });
 })();
 </script>
 </body>
