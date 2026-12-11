@@ -50,6 +50,13 @@
     <p class="meta">전북대학교 2026학년도 2학기 캡스톤디자인 · 팀 지잇다 · 산학협력 과제(수요기관 ㈜선도소프트)</p>
   </header>
 
+  <section aria-labelledby="h-live">
+    <h2 id="h-live">실시간 시연 서버</h2>
+    <p id="status" role="status" data-tone="warn">실시간 시연 서버가 켜져 있는지 확인하는 중입니다…</p>
+    <div class="links"><a id="go" class="button" href="#" hidden>실시간 시연 열기</a></div>
+    <p class="note">서버가 켜져 있으면 이 주소에서 바로 실제 사용 화면으로 이동합니다(시연 계정 로그인 필요). 서버가 꺼져 있을 때는 아래 시연 영상과 소스 코드로 확인할 수 있습니다.</p>
+  </section>
+
   <section aria-labelledby="h-video">
     <h2 id="h-video">시연 영상 (2분 22초)</h2>
     <video controls playsinline preload="metadata" poster="poster.jpg">
@@ -100,12 +107,6 @@
     </div>
   </section>
 
-  <section aria-labelledby="h-live">
-    <h2 id="h-live">실시간 시연 서버</h2>
-    <p id="status" role="status" data-tone="warn">시연 서버가 켜져 있는지 확인하는 중입니다…</p>
-    <div class="links"><a id="go" class="button" href="#" hidden>실시간 시연 열기</a></div>
-    <p class="note">실시간 시연 서버는 연구실 PC를 켰을 때만 열리고, 들어가면 시연 계정 로그인이 필요합니다. 서버가 꺼져 있어도 이 페이지의 시연 영상과 소스 코드는 언제든 볼 수 있습니다.</p>
-  </section>
 
   <footer>Carbon Urban DSS · 팀 지잇다</footer>
 </main>
@@ -114,6 +115,7 @@
   var PREFIX = '/Carbon-Urban-DSS';
   var statusEl = document.getElementById('status');
   var go = document.getElementById('go');
+  var stay = /[?&]stay=1(&|$)/.test(location.search);
   function say(text, tone) { statusEl.textContent = text; statusEl.setAttribute('data-tone', tone); }
   function rest() {
     var p = location.pathname.indexOf(PREFIX) === 0 ? location.pathname.slice(PREFIX.length) : location.pathname;
@@ -127,7 +129,7 @@
       .catch(function () { return false; })
       .then(function (ok) { clearTimeout(timer); return ok; });
   }
-  var off = '지금은 실시간 시연 서버가 꺼져 있습니다. 위 시연 영상으로 모든 기능을 확인할 수 있습니다.';
+  var off = '지금은 실시간 시연 서버가 꺼져 있습니다. 아래 시연 영상으로 모든 기능을 확인할 수 있습니다.';
   fetch(PREFIX + '/demo.json?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
     .then(function (d) {
@@ -135,10 +137,12 @@
       var base = d.url.replace(/\/+$/, '');
       return reachable(base).then(function (ok) {
         if (!ok) { say(off, 'off'); return; }
-        var dest = base + rest() + location.search + location.hash;
+        var search = location.search.replace(/([?&])stay=1(&|$)/, '$1').replace(/[?&]$/, '');
+        var dest = base + rest() + search + location.hash;
         go.href = dest; go.hidden = false;
-        say('실시간 시연 서버가 켜져 있습니다.', 'good');
-        if (rest() !== '/') location.replace(dest);   // 예전에 공유한 화면 주소는 서버로 바로 보냄
+        if (stay) { say('실시간 시연 서버가 켜져 있습니다. 아래 버튼으로 들어갈 수 있습니다.', 'good'); return; }
+        say('실시간 시연 서버가 켜져 있습니다. 실제 사용 화면으로 이동합니다…', 'good');
+        setTimeout(function () { location.replace(dest); }, 800);
       });
     })
     .catch(function () { say(off, 'off'); });
